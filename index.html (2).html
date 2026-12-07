@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSBTE K-Scheme Assignment & Quiz Dashboard | 314328 (EJ-4K)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
+          },
+          colors: {
+            navy: {
+              850: '#131c31',
+              900: '#0b1120',
+              950: '#060a14',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar and subtle transitions */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .code-snippet {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      border: 1px solid #1e293b;
+    }
+    @keyframes pulseUrgent {
+      0%, 100% { background-color: #dc2626; }
+      50% { background-color: #991b1b; }
+    }
+    .timer-urgent {
+      animation: pulseUrgent 1s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white">
+
+  <!-- Toast / Message Box (Never use alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Institutional Header -->
+  <header class="bg-navy-900 text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shrink-0 shadow-md border border-indigo-400/30">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <rect x="9" y="9" width="6" height="6" />
+              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 rounded-md">MSBTE K-Scheme</span>
+              <span class="px-2 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-md">Code: 314328 | Sem 4</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white mt-1">
+              Microcontroller &amp; Applications — Assignment &amp; Quiz Dashboard
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300">
+              GH Raisoni College of Engineering &amp; Management (GHRCEM), Nagpur &bull; Diploma in E&amp;TC (Class: <span class="font-mono font-semibold text-amber-300">EJ-4K</span>)
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 bg-navy-850/90 border border-slate-700/80 rounded-xl px-4 py-2.5 text-xs">
+          <div>
+            <div class="text-slate-400 uppercase tracking-wider text-[10px] font-semibold">Subject Teacher</div>
+            <div class="font-semibold text-slate-100">Mrs. Kanchan K. Ingale</div>
+          </div>
+          <div class="h-7 w-px bg-slate-700 hidden sm:block"></div>
+          <div>
+            <div class="text-slate-400 uppercase tracking-wider text-[10px] font-semibold">Head of Department (HOD)</div>
+            <div class="font-semibold text-slate-100">Mr. A. N. Sharma</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Student Banner (Hidden until Step 1 Verification) -->
+    <div id="studentStatusBanner" class="hidden bg-indigo-950/90 border-t border-indigo-800/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-indigo-300">Student:</span>
+            <span id="bannerName" class="font-bold text-white">--</span>
+          </div>
+          <span class="text-indigo-700 hidden sm:inline">|</span>
+          <div>
+            <span class="text-indigo-300">Roll No.:</span>
+            <span id="bannerRoll" class="font-mono font-bold text-amber-300">--</span>
+          </div>
+          <span class="text-indigo-700 hidden sm:inline">|</span>
+          <div>
+            <span class="text-indigo-300">Enrolment:</span>
+            <span id="bannerEnrol" class="font-mono font-semibold text-slate-200">--</span>
+          </div>
+          <span class="text-indigo-700 hidden sm:inline">|</span>
+          <div>
+            <span class="text-indigo-300">Class:</span>
+            <span class="font-mono font-semibold text-slate-200">EJ-4K</span>
+          </div>
+          <span class="text-indigo-700 hidden sm:inline">|</span>
+          <div>
+            <span class="text-indigo-300">Date:</span>
+            <span id="bannerDate" class="font-mono font-semibold text-sky-300">--/--/----</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 ml-auto">
+          <div class="bg-navy-900 border border-indigo-500/40 rounded-lg px-3 py-1 flex items-center gap-2">
+            <span class="text-indigo-300 text-xs">Score:</span>
+            <span id="bannerScore" class="font-mono font-bold text-emerald-400 text-sm">00 / 50 Marks</span>
+          </div>
+          <button onclick="switchStudent()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-medium transition cursor-pointer">
+            Logout / Switch Student
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Quiz Countdown Sticky Bar (Visible ONLY during active quiz) -->
+    <div id="liveTimerBar" class="hidden sticky top-0 z-40 bg-amber-600 text-white shadow-lg border-t border-amber-400/40 transition-colors">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 font-mono text-sm sm:text-base font-bold">
+          <span class="text-lg">⏱️</span>
+          <span>TIMER ACTIVE: <span id="timerCountdownDisplay" class="bg-black/25 px-2.5 py-0.5 rounded-md">10:00</span> Minutes</span>
+          <span class="hidden md:inline text-white/75">|</span>
+          <span id="timerUnitLabel" class="hidden md:inline text-xs sm:text-sm font-sans font-semibold">Unit I</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs sm:text-sm font-mono">
+          <span>Scheduled Date: <strong id="timerSchedDate">--/--/----</strong></span>
+          <span id="timerComplianceTag" class="px-2 py-0.5 rounded bg-black/25 font-sans text-xs font-semibold">--</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- STEP 1: STUDENT AUTHENTICATION & ROLL LIST VERIFICATION               -->
+    <!-- ===================================================================== -->
+    <section id="authSection" class="max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-navy-900 to-indigo-950 px-6 py-5 text-white">
+          <div class="flex items-center gap-2 text-indigo-300 text-xs font-mono uppercase tracking-wider mb-1">
+            <span>Step 1 of 4</span>
+            <span>&bull;</span>
+            <span>Identity &amp; Schedule Verification</span>
+          </div>
+          <h2 class="text-xl font-bold">EJ-4K Student Portal Login</h2>
+          <p class="text-sm text-slate-300 mt-1">
+            Enter or select your Roll Number from the official EJ-4K Roll List and verify the Assessment Date to unlock the 50-Mark Unit-Wise Assessment.
+          </p>
+        </div>
+
+        <form id="authForm" class="p-6 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="rollInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Quick Roll No. (01–35)
+              </label>
+              <input type="text" id="rollInput" placeholder="e.g. 01" maxlength="2"
+                oninput="syncRollFromInput(this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 font-mono text-sm font-bold text-slate-800 focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 outline-none transition" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="rollSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Select Student from EJ-4K Roll List <span class="text-rose-600">*</span>
+              </label>
+              <select id="rollSelect" required onchange="syncRollFromSelect(this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
+                <option value="">-- Choose Your Roll No. (01 to 35) --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="assessmentDateInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Current / Submission Date (DD/MM/YYYY) <span class="text-rose-600">*</span>
+              </label>
+              <input type="text" id="assessmentDateInput" placeholder="DD/MM/YYYY" maxlength="10" required
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 font-mono text-sm font-semibold text-slate-800 focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 outline-none transition" />
+              <p class="text-[11px] text-slate-500 mt-1">Default: Today's date or use presets to test schedule compliance.</p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Quick Date Presets (Schedule Check)
+              </label>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setQuickDate('today')" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer">Today</button>
+                <button type="button" onclick="setQuickDate('30/12/2026')" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer">U1: 30/12/26</button>
+                <button type="button" onclick="setQuickDate('13/01/2027')" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer">U2: 13/01/27</button>
+                <button type="button" onclick="setQuickDate('29/01/2027')" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer">U3: 29/01/27</button>
+                <button type="button" onclick="setQuickDate('17/02/2027')" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer">U4: 17/02/27</button>
+                <button type="button" onclick="setQuickDate('03/03/2027')" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer">U5: 03/03/27</button>
+                <button type="button" onclick="setQuickDate('15/03/2027')" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">Late: 15/03/27</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assessment Rules Box -->
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900 space-y-1.5">
+            <div class="font-bold text-amber-950 flex items-center gap-1.5 text-sm">
+              <span>📋</span> Official Assessment Rules (50 Marks Total)
+            </div>
+            <ul class="list-disc pl-5 space-y-1 text-amber-900/90">
+              <li><strong>5 Units &times; 10 Marks = 50 Marks</strong> (10 MCQs &times; 1 Mark per unit mapped to MSBTE Bloom's levels: 4&times;1R, 4&times;2U, 2&times;3A).</li>
+              <li><strong>Strict 10:00-Minute Timer</strong> per assignment. Auto-locks &amp; submits at <span class="font-mono font-bold">00:00</span> as <span class="font-mono font-semibold">TIME EXCEEDED - AUTO-LOCKED</span>.</li>
+              <li>Submission dates are verified against the official academic schedule (<span class="font-mono">On-Time</span> / <span class="font-mono">Late Submission</span> / <span class="font-mono">Practice Mode (Upcoming)</span>).</li>
+            </ul>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>Verify Identity &amp; Unlock Dashboard</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN DASHBOARD WORKSPACE (UNLOCKED AFTER VERIFICATION)                -->
+    <!-- ===================================================================== -->
+    <section id="dashboardWorkspace" class="hidden space-y-6">
+
+      <!-- Navigation Tabs & Date Editor Bar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="tabScheduleBtn" onclick="switchTab('schedule')" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition cursor-pointer flex items-center gap-2">
+            <span>📚</span> Unit Assignments (50 Marks)
+          </button>
+          <button id="tabAnalyticsBtn" onclick="switchTab('analytics')" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer flex items-center gap-2">
+            <span>📊</span> PROGRESS &amp; CO Attainment Report
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label for="liveDateEdit" class="font-semibold text-slate-600">Active Date:</label>
+          <input type="text" id="liveDateEdit" maxlength="10" placeholder="DD/MM/YYYY"
+            class="w-28 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-mono font-semibold text-slate-800 focus:border-indigo-600 focus:bg-white outline-none" />
+          <button onclick="updateActiveDateFromBar()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium transition cursor-pointer">
+            Update Date
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: SCHEDULED UNIT CARDS VIEW -->
+      <div id="scheduleTabView" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Scheduled Unit-Wise Assessments (CO1 – CO5)</h2>
+            <p class="text-sm text-slate-600">Select an assignment to begin the 10-minute timed assessment or review completed answers.</p>
+          </div>
+          <div class="text-xs font-mono text-slate-500 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+            Blueprint: Part A (4&times;1R) + Part B (4&times;2U) + Part C (2&times;3A) = 10 MCQs (10 Marks)
+          </div>
+        </div>
+
+        <!-- 5 Unit Cards Grid -->
+        <div id="unitCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- ACTIVE QUIZ RUNNER VIEW (Replaces Schedule View when taking a quiz) -->
+      <div id="quizRunnerView" class="hidden space-y-6">
+        <!-- Quiz Header Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span id="quizRunnerUnitBadge" class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-mono text-xs font-bold">UNIT I &bull; CO1</span>
+              <span id="quizRunnerScheduleBadge" class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-xs font-semibold">Scheduled: 30/12/2026</span>
+              <span id="quizRunnerStatusBadge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold">--</span>
+            </div>
+            <h2 id="quizRunnerTitle" class="text-lg sm:text-xl font-bold text-slate-900">--</h2>
+            <p id="quizRunnerTopics" class="text-xs sm:text-sm text-slate-600 mt-1">--</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="text-right">
+              <div class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Answered</div>
+              <div id="quizAnsweredCounter" class="font-mono text-lg font-bold text-indigo-600">0 / 10</div>
+            </div>
+            <button type="button" onclick="cancelActiveQuiz()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">
+              Exit Quiz
+            </button>
+          </div>
+        </div>
+
+        <!-- Post-Submission Result Banner (Visible after submission) -->
+        <div id="quizResultSummaryBanner" class="hidden rounded-2xl p-6 border shadow-sm">
+          <!-- Populated dynamically upon submission -->
+        </div>
+
+        <!-- Questions Container -->
+        <form id="quizQuestionsForm" class="space-y-5">
+          <!-- Populated dynamically -->
+        </form>
+
+        <!-- Bottom Submit Bar -->
+        <div id="quizSubmitFooter" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-xs sm:text-sm text-slate-600">
+            Verify all 10 answers before submitting. Unanswered questions award <span class="font-mono font-bold text-slate-800">0 Marks</span>.
+          </div>
+          <button type="button" onclick="submitQuiz(false)" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition cursor-pointer">
+            Submit Assignment &amp; Lock Score
+          </button>
+        </div>
+
+        <!-- Post-Review Back Button -->
+        <div id="quizBackFooter" class="hidden flex flex-wrap justify-between items-center gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <button type="button" onclick="returnToSchedule()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition cursor-pointer">
+            &larr; Back to All Assignments
+          </button>
+          <button type="button" onclick="switchTab('analytics')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
+            PROGRESS &amp; CO Attainment Report &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: TASK PROGRESS & CO ATTAINMENT ANALYTICS REPORT -->
+      <div id="analyticsTabView" class="hidden space-y-6">
+        <!-- Top KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Overall Completion</div>
+            <div id="kpiCompletion" class="text-2xl sm:text-3xl font-extrabold font-mono text-slate-900 mt-1">0%</div>
+            <div id="kpiUnitsCount" class="text-xs text-slate-500 mt-1">0 of 5 Assignments Completed</div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Cumulative Score</div>
+            <div id="kpiTotalScore" class="text-2xl sm:text-3xl font-extrabold font-mono text-indigo-600 mt-1">00 / 50</div>
+            <div id="kpiPercentageScore" class="text-xs text-slate-500 mt-1">Attainment: 0.0%</div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Time Used</div>
+            <div id="kpiTotalTime" class="text-2xl sm:text-3xl font-extrabold font-mono text-slate-900 mt-1">00m 00s</div>
+            <div class="text-xs text-slate-500 mt-1">Out of 50m 00s Allocated</div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Schedule Compliance</div>
+            <div id="kpiScheduleSummary" class="text-lg sm:text-xl font-bold text-emerald-600 mt-1.5">Pending</div>
+            <div class="text-xs text-slate-500 mt-1">Checked against MSBTE dates</div>
+          </div>
+        </div>
+
+        <!-- 1. Scheduled Task Progress Tracker (Visual Bars) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">1. Scheduled Task Progress Tracker (CO1 – CO5)</h3>
+              <p class="text-xs text-slate-500">Real-time unit-wise marks, duration tracking, and submission schedule verification.</p>
+            </div>
+            <button onclick="confirmResetStudentData()" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer self-start sm:self-auto">
+              Reset Current Student Progress
+            </button>
+          </div>
+
+          <div id="progressTrackerList" class="space-y-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- 2. Bloom's Taxonomy & Weakest CO Pacing Diagnostic -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Bloom's Taxonomy Breakdown -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">2. Bloom's Taxonomy Attainment Breakdown</h3>
+              <p class="text-xs text-slate-500">Performance across MSBTE K-Scheme Cognitive Levels (1R, 2U, 3A).</p>
+            </div>
+
+            <div class="space-y-4 pt-1">
+              <!-- Remember 1R -->
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                  <span class="text-slate-700">Remember (<span class="font-mono text-indigo-600">1R</span> — Fact &amp; Concept Check)</span>
+                  <span id="bloom1RText" class="font-mono font-bold text-slate-900">00 / 20 Marks</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div id="bloom1RBar" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Understand 2U -->
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                  <span class="text-slate-700">Understand (<span class="font-mono text-sky-600">2U</span> — Architecture &amp; Working)</span>
+                  <span id="bloom2UText" class="font-mono font-bold text-slate-900">00 / 20 Marks</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div id="bloom2UBar" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Apply 3A -->
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                  <span class="text-slate-700">Apply (<span class="font-mono text-emerald-600">3A</span> — Code, Calc &amp; Troubleshooting)</span>
+                  <span id="bloom3AText" class="font-mono font-bold text-slate-900">00 / 10 Marks</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div id="bloom3ABar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weakest CO & Pacing Diagnostic -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">3. Weakest CO &amp; Pacing Diagnostic</h3>
+              <p class="text-xs text-slate-500">Automated TLO remediation alerts for scores &lt; 5/10, rushed attempts (&lt; 3 min), or timeouts (10:00).</p>
+            </div>
+            <div id="diagnosticAlertsContainer" class="space-y-2.5 flex-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Subject Teacher Export Row (Mrs. Kanchan K. Ingale — CSV Format) -->
+        <div class="bg-navy-900 text-white rounded-2xl p-6 shadow-md border border-slate-800 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-indigo-300">Official Faculty Record Export</div>
+              <h3 class="text-base sm:text-lg font-bold">Subject Teacher Export Row — Mrs. Kanchan K. Ingale (CSV Format)</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="copyCsvRow()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg>
+                Copy CSV
+              </button>
+              <button onclick="downloadCsvFile()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                Download CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-700 bg-navy-950">
+            <table class="w-full text-left border-collapse text-xs font-mono whitespace-nowrap">
+              <thead>
+                <tr class="bg-slate-800/80 text-indigo-300 border-b border-slate-700">
+                  <th class="py-2.5 px-3">Roll No.</th>
+                  <th class="py-2.5 px-3">Enrolment No.</th>
+                  <th class="py-2.5 px-3">Student Name</th>
+                  <th class="py-2.5 px-3">Asgn 1 (CO1)</th>
+                  <th class="py-2.5 px-3">Asgn 2 (CO2)</th>
+                  <th class="py-2.5 px-3">Asgn 3 (CO3)</th>
+                  <th class="py-2.5 px-3">Asgn 4 (CO4)</th>
+                  <th class="py-2.5 px-3">Asgn 5 (CO5)</th>
+                  <th class="py-2.5 px-3">Total Marks (50)</th>
+                  <th class="py-2.5 px-3">Total Time</th>
+                  <th class="py-2.5 px-3">Schedule Status</th>
+                </tr>
+              </thead>
+              <tbody id="csvPreviewTableBody" class="text-slate-200">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-black/40 border border-slate-800 rounded-xl p-3 font-mono text-xs text-emerald-400 overflow-x-auto select-all" id="rawCsvStringBox">
+            --
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Confirmation Modal for Reset -->
+  <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="text-lg font-bold text-slate-900">Reset Assessment Progress?</h3>
+      <p class="text-sm text-slate-600">
+        This will clear all saved unit quiz scores, timers, and answers for <strong id="resetModalStudentName">--</strong>. This action cannot be undone.
+      </p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
+          Cancel
+        </button>
+        <button onclick="executeResetStudentData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">
+          Yes, Reset Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>MSBTE K-Scheme Curriculum &bull; Microcontroller &amp; Applications (314328) &bull; Semester 4</div>
+      <div>GHRCEM Nagpur &bull; Diploma in Electronics &amp; Telecommunication Engineering (EJ-4K)</div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION LOGIC & COMPLETE 5-UNIT MSBTE 8051 QUESTION BANK            -->
+  <!-- ======================================================================= -->
+  <script>
+    /**
+     * 1. OFFICIAL EJ-4K STUDENT ROLL LIST (35 Students)
+     */
+    const EJ4K_ROLL_LIST = [
+      { roll: "01", enrolment: "25350940931", name: "UIKEY JAYESH SHIVAJI", type: "REGULAR" },
+      { roll: "02", enrolment: "25350940932", name: "DEVIKAR PRATHAMESH AVINASH", type: "REGULAR" },
+      { roll: "03", enrolment: "25350940933", name: "SARKAR DHRUV ASHOK", type: "REGULAR" },
+      { roll: "04", enrolment: "25350940934", name: "SHENDE ATHARVA ANIL", type: "REGULAR" },
+      { roll: "05", enrolment: "25350940935", name: "MASRAM MOHIT VILAS", type: "REGULAR" },
+      { roll: "06", enrolment: "25350940936", name: "BAPAT SANSKAR SARANG", type: "REGULAR" },
+      { roll: "07", enrolment: "25350940937", name: "NAGRARE VEDANTI MANOJ", type: "REGULAR" },
+      { roll: "08", enrolment: "25350940938", name: "PATIL HARMAYANI AJAY", type: "REGULAR" },
+      { roll: "09", enrolment: "25350940939", name: "JAWANJAL SOUMYA GULAB", type: "REGULAR" },
+      { roll: "10", enrolment: "25350940940", name: "ROY SOURABH VIDHAN", type: "REGULAR" },
+      { roll: "11", enrolment: "25350940941", name: "NIMBALKAR DEVANSH AVINASH", type: "REGULAR" },
+      { roll: "12", enrolment: "25350940942", name: "CHAUDHARI HIMANSHU GHANSHYAM", type: "REGULAR" },
+      { roll: "13", enrolment: "25350940943", name: "CHARDE ATHARVA MANOJ", type: "REGULAR" },
+      { roll: "14", enrolment: "25350940945", name: "NAKHATE LAVANYA RAVINDRA", type: "REGULAR" },
+      { roll: "15", enrolment: "25350940946", name: "GAKHARE YASH RAJU", type: "REGULAR" },
+      { roll: "16", enrolment: "25350940947", name: "CHOUDHARI SAHIL GYANIRAM", type: "REGULAR" },
+      { roll: "17", enrolment: "25350940948", name: "SHARMA PRATHAM SHIV KUMAR", type: "REGULAR" },
+      { roll: "18", enrolment: "25350940949", name: "MOHADKAR AISHWARYA ANIL", type: "REGULAR" },
+      { roll: "19", enrolment: "25350940950", name: "GAURI PRAVIN GIRADKAR", type: "REGULAR" },
+      { roll: "20", enrolment: "25350940951", name: "YADAV JANHAVI KISHOR", type: "REGULAR" },
+      { roll: "21", enrolment: "25350940952", name: "RAJURKAR POOJA RAJESH", type: "REGULAR" },
+      { roll: "22", enrolment: "25350940954", name: "MANKAR BHUMIKA VILASRAO", type: "REGULAR" },
+      { roll: "23", enrolment: "25350940955", name: "MISHRA YAJAT CHAITANYA", type: "REGULAR" },
+      { roll: "24", enrolment: "25350940957", name: "KHANDAIT TANVI MUKESH", type: "REGULAR" },
+      { roll: "25", enrolment: "25350940958", name: "MISHRA VISHWABHUSHAN SUNIL", type: "REGULAR" },
+      { roll: "26", enrolment: "25350940959", name: "BHUTE ANJALI CHANDRAKANT", type: "REGULAR" },
+      { roll: "27", enrolment: "25350940960", name: "RIYA DUBEY", type: "REGULAR" },
+      { roll: "28", enrolment: "25350940961", name: "JOGE LOKESH SURESH", type: "REGULAR" },
+      { roll: "29", enrolment: "25350940962", name: "BHALERAO VIJWAL SACHIN", type: "REGULAR" },
+      { roll: "30", enrolment: "DSY", name: "CHAITANYA NEWARE", type: "DSY" },
+      { roll: "31", enrolment: "DSY", name: "SHIV NEWARE", type: "DSY" },
+      { roll: "32", enrolment: "DSY", name: "AKSHARA PARATE", type: "DSY" },
+      { roll: "33", enrolment: "DSY", name: "MRUNAL RAHANGDALE", type: "DSY" },
+      { roll: "34", enrolment: "DSY", name: "SAHIL BAWANE", type: "DSY" },
+      { roll: "35", enrolment: "DSY", name: "JANVI MESHRAM", type: "DSY" }
+    ];
+
+    /**
+     * 2. COMPLETE 5-UNIT MSBTE K-SCHEME SYLLABUS & QUESTION BANK (50 Questions × 1 Mark = 50 Marks)
+     * Each unit has 10 MCQs worth 1 mark each:
+     *   - 4 questions at 1R (Remember)
+     *   - 4 questions at 2U (Understand)
+     *   - 2 questions at 3A (Apply)
+     */
+    const UNITS_DATA = [
+      {
+        id: 1,
+        unitLabel: "Unit I",
+        co: "CO1",
+        title: "Microcontroller Overview & 8051 Architecture",
+        scheduledDate: "30/12/2026",
+        tloTopics: "8051 features, Harvard vs. Von Neumann architecture, internal 128-byte RAM/PSW register banks, pinout (ALE, PSEN, EA), power-saving modes, and 8051 derivatives.",
+        questions: [
+          {
+            id: "u1q1",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "What is the exact capacity of the on-chip internal RAM and on-chip ROM in a standard Intel 8051 microcontroller?",
+            options: [
+              "128 Bytes RAM and 4 KB ROM",
+              "256 Bytes RAM and 8 KB ROM",
+              "4 KB RAM and 128 Bytes ROM",
+              "64 KB RAM and 4 KB ROM"
+            ],
+            answerIndex: 0,
+            explanation: "Standard 8051 features 128 Bytes of internal data RAM (00H–7FH) and 4 KB of internal program ROM (0000H–0FFFH)."
+          },
+          {
+            id: "u1q2",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "Which memory architecture is used internally by the 8051 microcontroller to allow simultaneous access to program code and data?",
+            options: [
+              "Von Neumann Architecture",
+              "Harvard Architecture",
+              "Princeton Architecture",
+              "MIMD Shared-Bus Architecture"
+            ],
+            answerIndex: 1,
+            explanation: "The 8051 uses Harvard Architecture, providing separate address spaces and buses for Program Memory (ROM) and Data Memory (RAM)."
+          },
+          {
+            id: "u1q3",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "In the 8051 40-pin DIP package, which pin must be tied to logic LOW (0V) to force the CPU to fetch program code exclusively from external ROM?",
+            options: [
+              "ALE (Pin 30)",
+              "PSEN (Pin 29)",
+              "EA (External Access, Pin 31)",
+              "RST (Pin 9)"
+            ],
+            answerIndex: 2,
+            explanation: "When EA (Pin 31) is connected to GND (0V), the 8051 ignores internal ROM and fetches all instructions from external program memory via PSEN."
+          },
+          {
+            id: "u1q4",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "Which 8051 derivative comes with 4 KB of on-chip Flash memory that can be electrically erased and reprogrammed in seconds?",
+            options: [
+              "8031",
+              "8052",
+              "89C51 (AT89C51)",
+              "8751"
+            ],
+            answerIndex: 2,
+            explanation: "AT89C51 features 4 KB Flash ROM, whereas 8031 is ROM-less, 8751 uses UV-EPROM, and 8052 has 8 KB ROM / 256 B RAM."
+          },
+          {
+            id: "u1q5",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "In the Program Status Word (PSW) register of 8051, if bits RS1 = 1 and RS0 = 0, which Register Bank is active and what is its internal RAM address range?",
+            options: [
+              "Bank 1 (08H to 0FH)",
+              "Bank 2 (10H to 17H)",
+              "Bank 3 (18H to 1FH)",
+              "Bank 0 (00H to 07H)"
+            ],
+            answerIndex: 1,
+            explanation: "RS1:RS0 = 10 (binary 2) selects Register Bank 2, which occupies internal RAM addresses 10H through 17H."
+          },
+          {
+            id: "u1q6",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "How does Idle Mode differ from Power-Down Mode when configured via the PCON register in CMOS 8051 microcontrollers?",
+            options: [
+              "Idle Mode stops the crystal oscillator; Power-Down Mode keeps timers running.",
+              "Idle Mode gates the clock to the CPU only (peripherals/timers stay active), whereas Power-Down Mode stops the on-chip oscillator completely.",
+              "Both modes erase the 128-byte internal RAM contents.",
+              "Power-Down Mode can be exited by any timer interrupt."
+            ],
+            answerIndex: 1,
+            explanation: "In Idle Mode (PCON.0 = 1), the CPU clock is frozen while interrupts, timers, and serial port continue operating. In Power-Down Mode (PCON.1 = 1), the oscillator stops and only a hardware Reset wakes the chip."
+          },
+          {
+            id: "u1q7",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "What is the exact internal RAM address range of the Bit-Addressable area in the 8051, and how many addressable bits does it contain?",
+            options: [
+              "00H to 1FH (256 bits)",
+              "20H to 2FH (128 bits)",
+              "30H to 7FH (80 bits)",
+              "80H to FFH (128 bits)"
+            ],
+            answerIndex: 1,
+            explanation: "Internal RAM bytes 20H through 2FH (16 bytes × 8 bits = 128 bits, bit addresses 00H–7FH) are individually bit-addressable."
+          },
+          {
+            id: "u1q8",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "Why is a microcontroller (like 8051) preferred over a general-purpose microprocessor (like 8085) for compact, cost-sensitive embedded control systems?",
+            options: [
+              "Microcontrollers have a 64-bit external data bus and built-in GPU.",
+              "Microcontrollers integrate CPU, RAM, ROM, I/O ports, Timers, and Serial UART on a single chip, minimizing external glue logic and PCB footprint.",
+              "Microprocessors cannot execute arithmetic or logical instructions.",
+              "Microcontrollers operate without any clock oscillator."
+            ],
+            answerIndex: 1,
+            explanation: "On-chip integration of memory and peripherals (Timers, I/O, UART) makes microcontrollers self-contained, low-power, and ideal for dedicated embedded control."
+          },
+          {
+            id: "u1q9",
+            part: "C",
+            bloom: "3A",
+            marks: 1,
+            prompt: "An embedded engineer interfaces an external 16 KB EPROM to an 8051 using Port 0 and Port 2. During the low-byte address phase on AD0–AD7, which control signal latches the lower 8 bits (A0–A7) into a 74LS373 latch, and what happens if this pin is stuck at logic 0?",
+            options: [
+              "PSEN latches A0–A7; stuck 0 causes data bus contention.",
+              "ALE latches A0–A7; stuck 0 prevents lower address latching, causing invalid memory fetches.",
+              "WR latches A0–A7; stuck 0 erases the EPROM.",
+              "EA latches A0–A7; stuck 0 switches to internal RAM."
+            ],
+            answerIndex: 1,
+            explanation: "ALE (Address Latch Enable) pulses high once per machine cycle to latch A0–A7 from multiplexed Port 0 (AD0–AD7) into 74LS373. If stuck at 0, the latch never captures the lower address byte."
+          },
+          {
+            id: "u1q10",
+            part: "C",
+            bloom: "3A",
+            marks: 1,
+            prompt: "Upon hardware Reset (RST = HIGH for 2 machine cycles), what value is loaded into the Stack Pointer (SP), and to which internal RAM address is the first byte pushed by a PUSH instruction?",
+            options: [
+              "SP = 00H; first byte pushed to 01H",
+              "SP = 07H; first byte pushed to 08H",
+              "SP = 7FH; first byte pushed to 7EH",
+              "SP = 20H; first byte pushed to 21H"
+            ],
+            answerIndex: 1,
+            explanation: "On Reset, SP is initialized to 07H. Because 8051 PUSH pre-increments SP before writing, the first pushed byte is stored at RAM location 08H."
+          }
+        ]
+      },
+      {
+        id: 2,
+        unitLabel: "Unit II",
+        co: "CO2",
+        title: "8051 Programming & Instruction Set",
+        scheduledDate: "13/01/2027",
+        tloTopics: "Software development toolchain (Editor, Cross-Assembler, Linker, Locator), 5 addressing modes, data transfer/arithmetic/logical/branching/boolean instructions, assembler directives (ORG, DB, EQU, END), and ALP trace.",
+        questions: [
+          {
+            id: "u2q1",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "Which 8051 addressing mode is used in the instruction: MOV A, @R0 ?",
+            options: [
+              "Direct Addressing Mode",
+              "Immediate Addressing Mode",
+              "Register Indirect Addressing Mode",
+              "Indexed Addressing Mode"
+            ],
+            answerIndex: 2,
+            explanation: "The '@' symbol before R0 (or R1) indicates Register Indirect Addressing, where R0 holds the 8-bit internal RAM address of the operand."
+          },
+          {
+            id: "u2q2",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "Which assembler directive is used to reserve and initialize byte-sized constant data tables in 8051 code memory?",
+            options: [
+              "ORG",
+              "EQU",
+              "DB (Define Byte)",
+              "END"
+            ],
+            answerIndex: 2,
+            explanation: "DB (Define Byte) allocates and initializes byte data (hex, decimal, binary, or ASCII strings) in program ROM."
+          },
+          {
+            id: "u2q3",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "Which instruction is specifically used to read a lookup table byte stored in on-chip Program Memory (ROM)?",
+            options: [
+              "MOVX A, @DPTR",
+              "MOVC A, @A+DPTR",
+              "MOV A, @R1",
+              "XCHD A, @R0"
+            ],
+            answerIndex: 1,
+            explanation: "MOVC (Move Code) accesses Program ROM using indexed addressing (@A+DPTR or @A+PC), whereas MOVX accesses external data RAM."
+          },
+          {
+            id: "u2q4",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "In the 8051 software development toolchain, which tool combines multiple relocatable object (.OBJ) modules into a single module before assigning absolute memory addresses?",
+            options: [
+              "Cross-Assembler",
+              "Linker",
+              "Simulator",
+              "Text Editor"
+            ],
+            answerIndex: 1,
+            explanation: "The Linker merges separate .OBJ files and resolves external symbol references before the Locator assigns absolute ROM/RAM addresses."
+          },
+          {
+            id: "u2q5",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "Explain the exact operation performed by the Boolean instruction: JBC P1.2, TARGET",
+            options: [
+              "Jumps to TARGET if P1.2 is 0, then sets P1.2 to 1.",
+              "Jumps to TARGET if P1.2 is 1, and simultaneously clears bit P1.2 to 0.",
+              "Clears P1.2 unconditionally and jumps to TARGET.",
+              "Complements bit P1.2 and jumps if Carry flag is set."
+            ],
+            answerIndex: 1,
+            explanation: "JBC (Jump if Bit is set and Clear bit) tests the specified bit (P1.2); if it is 1, the CPU clears P1.2 to 0 and branches to TARGET."
+          },
+          {
+            id: "u2q6",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "After executing MOV A, #99H followed by ADD A, #01H and DA A, what are the final contents of Accumulator (A) and Carry Flag (CY)?",
+            options: [
+              "A = 9AH, CY = 0",
+              "A = 00H, CY = 1",
+              "A = 00H, CY = 0",
+              "A = A0H, CY = 1"
+            ],
+            answerIndex: 1,
+            explanation: "99H + 01H = 9AH. DA A (Decimal Adjust Accumulator for BCD addition) sees lower nibble A > 9, adds 06H -> 9AH + 06H = 100H, leaving A = 00H and CY = 1 (BCD 100)."
+          },
+          {
+            id: "u2q7",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "How do the conditional jump instructions SJMP and LJMP differ in their target address range and instruction byte size?",
+            options: [
+              "SJMP is 3 bytes (64 KB range); LJMP is 2 bytes (-128 to +127 bytes).",
+              "SJMP is 2 bytes with a signed 8-bit relative offset (-128 to +127 bytes); LJMP is 3 bytes with a 16-bit target address (64 KB range).",
+              "Both SJMP and LJMP are 1-byte instructions limited to 2 KB.",
+              "SJMP can only jump forward, whereas LJMP can only jump backward."
+            ],
+            answerIndex: 1,
+            explanation: "SJMP uses a 1-byte opcode + 1-byte signed relative offset (-128 to +127 bytes from next PC). LJMP uses a 1-byte opcode + 2-byte absolute 16-bit address anywhere in 64 KB ROM."
+          },
+          {
+            id: "u2q8",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "When the instruction MUL AB is executed with A = 19H (25 decimal) and B = 0AH (10 decimal), where are the low byte and high byte of the 16-bit product stored?",
+            options: [
+              "Low byte FAH in A, High byte 00H in B (OV = 0)",
+              "Low byte 00H in A, High byte FAH in B (OV = 1)",
+              "Low byte FAH in R0, High byte 00H in R1",
+              "Low byte 19H in A, High byte 0AH in B"
+            ],
+            answerIndex: 0,
+            explanation: "25 × 10 = 250 = 00FAH. MUL AB places the low byte (FAH) in Accumulator A and the high byte (00H) in Register B. Since B = 00H, Overflow (OV) = 0."
+          },
+          {
+            id: "u2q9",
+            part: "C",
+            bloom: "3A",
+            marks: 1,
+            prompt: "Trace the following 8051 Assembly Language Program and determine the final value in Accumulator A:",
+            code: "MOV A, #55H\nANL A, #0FH\nSWAP A\nORL A, #03H",
+            options: [
+              "A = 53H",
+              "A = 35H",
+              "A = 50H",
+              "A = 03H"
+            ],
+            answerIndex: 0,
+            explanation: "1) A = 55H; 2) ANL A, #0FH masks upper nibble -> A = 05H; 3) SWAP A exchanges nibbles -> A = 50H; 4) ORL A, #03H sets lower bits -> A = 53H."
+          },
+          {
+            id: "u2q10",
+            part: "C",
+            bloom: "3A",
+            marks: 1,
+            prompt: "Trace the loop below and determine how many times the CPL P1.0 instruction is executed before the program exits the loop:",
+            code: "MOV R2, #05H\nAGAIN: CPL P1.0\n       DJNZ R2, AGAIN",
+            options: [
+              "4 times",
+              "5 times",
+              "6 times",
+              "255 times"
+            ],
+            answerIndex: 1,
+            explanation: "R2 starts at 5. DJNZ decrements R2 (4, 3, 2, 1, 0) and branches while R2 != 0, executing CPL P1.0 exactly 5 times."
+          }
+        ]
+      },
+      {
+        id: 3,
+        unitLabel: "Unit III",
+        co: "CO3",
+        title: "Timers, Interrupts, Serial & Parallel Communication",
+        scheduledDate: "29/01/2027",
+        tloTopics: "TMOD/TCON registers, Timer Modes 0–3, delay calculations with 11.0592 MHz crystal, IE/IP interrupt vectors & priority, SCON/SBUF/PCON serial modes with MAX232, and P0–P3 port structure.",
+        questions: [
+          {
+            id: "u3q1",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "With an 11.0592 MHz crystal oscillator connected to an 8051 microcontroller, what is the duration of one machine cycle?",
+            options: [
+              "1.000 microseconds",
+              "1.085 microseconds",
+              "12.00 microseconds",
+              "0.542 microseconds"
+            ],
+            answerIndex: 1,
+            explanation: "Machine cycle frequency = 11.0592 MHz / 12 = 921.6 kHz. Period T = 1 / 921.6 kHz = 1.085 microseconds."
+          },
+          {
+            id: "u3q2",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "What is the ROM interrupt vector address for Timer 0 Overflow (TF0) in the 8051?",
+            options: [
+              "0003H",
+              "000BH",
+              "0013H",
+              "001BH"
+            ],
+            answerIndex: 1,
+            explanation: "8051 Interrupt Vectors: INT0 = 0003H, TF0 = 000BH, INT1 = 0013H, TF1 = 001BH, RI/TI = 0023H."
+          },
+          {
+            id: "u3q3",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "Which I/O port of the 8051 lacks internal pull-up resistors and requires external 10 kΩ pull-up resistors when used as a general-purpose digital output port?",
+            options: [
+              "Port 0 (P0)",
+              "Port 1 (P1)",
+              "Port 2 (P2)",
+              "Port 3 (P3)"
+            ],
+            answerIndex: 0,
+            explanation: "Port 0 has open-drain outputs with no internal pull-ups, unlike Ports 1, 2, and 3 which have internal weak pull-ups."
+          },
+          {
+            id: "u3q4",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "Which IC is commonly used between the 8051 TXD/RXD pins and a PC DB9 RS-232 port to convert TTL (0V/5V) levels to RS-232 (±12V) levels?",
+            options: [
+              "74LS373",
+              "MAX232",
+              "ULN2003",
+              "ADC0808"
+            ],
+            answerIndex: 1,
+            explanation: "MAX232 contains dual charge-pump voltage converters to translate 0V/+5V TTL logic to RS-232 bipolar voltage levels."
+          },
+          {
+            id: "u3q5",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "What configuration is selected when the instruction MOV TMOD, #21H is executed in an 8051 program?",
+            options: [
+              "Timer 1 in Mode 2 (8-bit auto-reload) and Timer 0 in Mode 1 (16-bit timer)",
+              "Timer 1 in Mode 1 (16-bit) and Timer 0 in Mode 2 (8-bit auto-reload)",
+              "Both Timer 1 and Timer 0 configured as external event counters",
+              "Timer 1 in Mode 2 gated by external INT1 pin"
+            ],
+            answerIndex: 0,
+            explanation: "TMOD upper nibble (2H = 0010b) sets Timer 1: GATE=0, C/T=0 (Timer), M1M0=10 (Mode 2). Lower nibble (1H = 0001b) sets Timer 0: GATE=0, C/T=0 (Timer), M1M0=01 (Mode 1)."
+          },
+          {
+            id: "u3q6",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "In 8051 Serial Communication Mode 1 (8-bit UART, variable baud rate), what is the exact role of the TI (Transmit Interrupt) flag in SCON?",
+            options: [
+              "It automatically clears itself when SBUF is loaded.",
+              "It is set by hardware at the beginning of the STOP bit transmission and must be cleared by software before sending the next byte.",
+              "It indicates a parity error on received serial data.",
+              "It doubles the baud rate when set to 1."
+            ],
+            answerIndex: 1,
+            explanation: "TI is raised by 8051 hardware once all 8 data bits are shifted out and the stop bit begins. Software must poll/handle TI and execute CLR TI."
+          },
+          {
+            id: "u3q7",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "Why must a programmer first write 1s (MOV P1, #0FFH) to an 8051 port latch before reading external switch states from that port?",
+            options: [
+              "To enable the internal ADC on Port 1.",
+              "To turn OFF the internal open-drain FETs so external signals are not shorted to ground (0V), configuring the pins as high-impedance inputs.",
+              "To clear the internal pull-up resistors.",
+              "To switch Port 1 into external address bus mode."
+            ],
+            answerIndex: 1,
+            explanation: "Writing '0' to a port latch turns ON the lower FET, holding the pin permanently LOW. Writing '1' turns OFF the FET so the weak pull-up holds it HIGH until driven LOW externally."
+          },
+          {
+            id: "u3q8",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "If both External Interrupt 0 (INT0) and Timer 0 Interrupt (TF0) occur simultaneously and both are left at default priority (IP = 00H), which interrupt is serviced first by the 8051 CPU?",
+            options: [
+              "Timer 0 Interrupt (TF0), because timers are faster.",
+              "External Interrupt 0 (INT0), because it has the highest default polling priority.",
+              "Neither interrupt is serviced until Serial Interrupt occurs.",
+              "Both ISRs execute in parallel."
+            ],
+            answerIndex: 1,
+            explanation: "Within the same priority level, 8051 polls interrupts in fixed hardware order: INT0 -> TF0 -> INT1 -> TF1 -> RI/TI."
+          },
+          {
+            id: "u3q9",
+            part: "C",
+            bloom: "3A",
+            marks: 1,
+            prompt: "Using an 11.0592 MHz crystal and Timer 1 in Mode 2 (8-bit auto-reload) with SMOD = 0 (default PCON), what reload value must be loaded into TH1 to achieve a standard serial baud rate of 9600 bps?",
+            options: [
+              "TH1 = FDH (-3)",
+              "TH1 = FAH (-6)",
+              "TH1 = F4H (-12)",
+              "TH1 = E8H (-24)"
+            ],
+            answerIndex: 0,
+            explanation: "Timer 1 tick rate = 921.6 kHz / 32 = 28,800 Hz (for SMOD=0). Reload count = 28,800 / 9600 = 3 ticks -> 256 - 3 = 253 = FDH."
+          },
+          {
+            id: "u3q10",
+            part: "C",
+            bloom: "3A",
+            marks: 1,
+            prompt: "To generate an exact 10 ms time delay using Timer 0 in Mode 1 (16-bit) with a 12 MHz crystal (1 machine cycle = 1.0 µs), what initial 16-bit count must be loaded into TH0 and TL0?",
+            options: [
+              "TH0 = D8H, TL0 = F0H (55,536 decimal)",
+              "TH0 = 3CH, TL0 = B0H (15,536 decimal)",
+              "TH0 = FCH, TL0 = 18H (64,536 decimal)",
+              "TH0 = 00H, TL0 = 00H (0 decimal)"
+            ],
+            answerIndex: 0,
+            explanation: "10 ms / 1 µs = 10,000 machine cycles. Initial count = 65,536 - 10,000 = 55,536 = D8F0H -> TH0 = D8H, TL0 = F0H."
+          }
+        ]
+      },
+      {
+        id: 4,
+        unitLabel: "Unit IV",
+        co: "CO4",
+        title: "8051 Peripheral & Memory Interfacing",
+        scheduledDate: "17/02/2027",
+        tloTopics: "LED/Relay drivers, 16x2 LCD commands & RS/RW/EN pins, 4x4 Matrix Keypad scanning, 7-Segment codes, ADC 0808/0809 (ALE, START, EOC, OE), DAC 0808, and external memory interfacing.",
+        questions: [
+          {
+            id: "u4q1",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "When interfacing a 16x2 alphanumeric LCD to the 8051, what logic levels must be applied to the RS and R/W pins to write a command byte (such as 01H Clear Display) to the LCD?",
+            options: [
+              "RS = 0, R/W = 0",
+              "RS = 1, R/W = 0",
+              "RS = 0, R/W = 1",
+              "RS = 1, R/W = 1"
+            ],
+            answerIndex: 0,
+            explanation: "RS = 0 selects the Instruction/Command Register, and R/W = 0 selects Write mode, followed by a High-to-Low pulse on Enable (EN)."
+          },
+          {
+            id: "u4q2",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "Which hex command code moves the 16x2 LCD cursor directly to the first character position of the second line?",
+            options: [
+              "80H",
+              "C0H",
+              "38H",
+              "0EH"
+            ],
+            answerIndex: 1,
+            explanation: "80H sets DDRAM address 00H (Line 1, Col 1), whereas C0H sets DDRAM address 40H (Line 2, Col 1)."
+          },
+          {
+            id: "u4q3",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "In ADC 0808/0809, which output pin transitions from LOW to HIGH to notify the 8051 that the 8-bit analog-to-digital conversion is complete?",
+            options: [
+              "ALE",
+              "START",
+              "EOC (End of Conversion)",
+              "OE (Output Enable)"
+            ],
+            answerIndex: 2,
+            explanation: "EOC goes LOW during conversion and transitions HIGH once the successive approximation conversion finishes, signaling 8051 to assert OE."
+          },
+          {
+            id: "u4q4",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "What is the 7-segment hex code (assuming standard dp-g-f-e-d-c-b-a bit order) to display the digit '0' on a Common Cathode (CC) 7-segment display?",
+            options: [
+              "3FH",
+              "C0H",
+              "06H",
+              "5BH"
+            ],
+            answerIndex: 0,
+            explanation: "For Common Cathode (active HIGH), segments a, b, c, d, e, f are 1 and g, dp are 0 -> 0011 1111b = 3FH (C0H is for Common Anode)."
+          },
+          {
+            id: "u4q5",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "During 4x4 Matrix Keypad scanning with 8051, all 4 rows are grounded (0000b) and the 4 columns (normally pulled high) read 1101b. What does this indicate?",
+            options: [
+              "No key is pressed.",
+              "A key in Column 1 (second column from right, D1) is pressed; row scanning must now identify the exact row.",
+              "All keys in Row 2 are shorted.",
+              "The keypad pull-up resistors are open-circuited."
+            ],
+            answerIndex: 1,
+            explanation: "Reading 1101b shows D1 = 0, meaning a key in that column shorted the column line to one of the grounded rows. Grounding one row at a time identifies the exact key."
+          },
+          {
+            id: "u4q6",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "Why is a freewheeling (flyback) diode connected in reverse-bias across an electromagnetic relay coil driven by an 8051 via a ULN2003 or NPN transistor?",
+            options: [
+              "To increase the holding current of the relay coil.",
+              "To suppress the high-voltage inductive kickback spike when the coil current is switched off, protecting the driver transistor.",
+              "To convert AC supply into DC for the relay.",
+              "To debounce the relay mechanical contacts."
+            ],
+            answerIndex: 1,
+            explanation: "When coil current is interrupted, collapsing magnetic flux generates a large reverse EMF (-L di/dt). The flyback diode provides a safe circulating current path."
+          },
+          {
+            id: "u4q7",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "In ADC 0808/0809, how does the 8051 select analog input channel IN5 (channel 5 out of IN0–IN7) before starting A/D conversion?",
+            options: [
+              "By applying binary 101 (ADD C=1, ADD B=0, ADD A=1) and pulsing ALE HIGH.",
+              "By setting EOC = 1 and OE = 0.",
+              "By applying 5V directly to the Vref(-) pin.",
+              "By sending serial command 05H over TXD."
+            ],
+            answerIndex: 0,
+            explanation: "ADC 0808/0809 uses a 3-bit channel multiplexer address (ADD C, ADD B, ADD A = 101b for IN5) latched by a positive pulse on ALE."
+          },
+          {
+            id: "u4q8",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "Which 8051 control signals are used to read from and write to an external 32 KB Data RAM (62256) interfaced to the microcontroller?",
+            options: [
+              "PSEN for read and EA for write",
+              "RD (P3.7) for read and WR (P3.6) for write",
+              "ALE for read and RST for write",
+              "TXD for read and RXD for write"
+            ],
+            answerIndex: 1,
+            explanation: "External Data Memory (accessed via MOVX) uses active-low RD (Pin 17) to enable RAM output and active-low WR (Pin 16) to latch data into RAM."
+          },
+          {
+            id: "u4q9",
+            part: "C",
+            bloom: "3A",
+            marks: 1,
+            prompt: "An 8-bit DAC 0808 is configured with Iref = 2.0 mA and an op-amp current-to-voltage converter using Rf = 5 kΩ. What analog output voltage (Vout) is produced when the 8051 sends digital input 80H (128 decimal)?",
+            options: [
+              "2.50 V",
+              "5.00 V",
+              "7.50 V",
+              "10.00 V"
+            ],
+            answerIndex: 1,
+            explanation: "Iout = Iref × (D / 256) = 2.0 mA × (128 / 256) = 1.0 mA. Vout = Iout × Rf = 1.0 mA × 5 kΩ = 5.00 V."
+          },
+          {
+            id: "u4q10",
+            part: "C",
+            bloom: "3A",
+            marks: 1,
+            prompt: "An active-low LED (cathode connected to P1.0 through a current-limiting resistor, anode to +5V) has a forward voltage drop Vf = 2.0 V and requires 10 mA when P1.0 = 0V. What standard resistor value is needed?",
+            options: [
+              "100 Ω",
+              "300 Ω (or 330 Ω)",
+              "1.0 kΩ",
+              "10 kΩ"
+            ],
+            answerIndex: 1,
+            explanation: "R = (Vcc - Vf) / If = (5.0 V - 2.0 V) / 10 mA = 3.0 V / 0.01 A = 300 Ω (nearest standard E12 value is 330 Ω)."
+          }
+        ]
+      },
+      {
+        id: 5,
+        unitLabel: "Unit V",
+        co: "CO5",
+        title: "8051 Real-World Applications",
+        scheduledDate: "03/03/2027",
+        tloTopics: "DAC square/triangular waveform generation, LM35 temperature sensor interfacing (10 mV/°C), Water Level Controller design, Stepper Motor full-step/wave-drive sequences, and system fault diagnosis.",
+        questions: [
+          {
+            id: "u5q1",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "What is the linear output scale factor (sensitivity) of the LM35 precision centigrade temperature sensor?",
+            options: [
+              "1 mV / °C",
+              "10 mV / °C",
+              "100 mV / °C",
+              "25 mV / °C"
+            ],
+            answerIndex: 1,
+            explanation: "LM35 outputs an analog voltage linearly proportional to Celsius temperature at +10.0 mV/°C (e.g., 250 mV at 25°C)."
+          },
+          {
+            id: "u5q2",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "In a 4-phase unipolar stepper motor with a step angle of 1.8°, how many full steps are required to complete one full 360° revolution?",
+            options: [
+              "48 steps",
+              "100 steps",
+              "200 steps",
+              "360 steps"
+            ],
+            answerIndex: 2,
+            explanation: "Steps per revolution = 360° / Step Angle = 360° / 1.8° = 200 steps."
+          },
+          {
+            id: "u5q3",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "To generate a symmetrical Triangular Waveform using an 8051 interfaced to a DAC 0808, what sequence of digital values should the 8051 output repeatedly?",
+            options: [
+              "Alternate between 00H and FFH with equal delays.",
+              "Increment from 00H up to FFH, then decrement smoothly from FFH back down to 00H.",
+              "Increment from 00H to FFH, then immediately reset to 00H.",
+              "Output constant 80H continuously."
+            ],
+            answerIndex: 1,
+            explanation: "Ramping up (INC A from 00H to FFH) produces the rising linear slope, and ramping down (DEC A from FFH to 00H) produces the falling linear slope of a triangular wave."
+          },
+          {
+            id: "u5q4",
+            part: "A",
+            bloom: "1R",
+            marks: 1,
+            prompt: "In an 8051-based automatic Water Level Controller using conductive probes in an overhead tank, when should the microcontroller energize the pump relay?",
+            options: [
+              "When both Low-Level and High-Level sensors detect water.",
+              "When water drops below the Low-Level sensor, and keep it ON until water reaches the High-Level sensor.",
+              "Only when the High-Level sensor is triggered.",
+              "Continuously regardless of sensor states."
+            ],
+            answerIndex: 1,
+            explanation: "Hysteresis control turns the pump ON when water falls below the Low probe and latches it ON until the High probe is reached, preventing rapid relay chattering."
+          },
+          {
+            id: "u5q5",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "A 4-phase stepper motor rotates clockwise when the 8051 outputs the full-step excitation sequence: 66H -> CCH -> 99H -> 33H on Port 1. How can the firmware reverse the motor direction to counter-clockwise?",
+            options: [
+              "Double the delay subroutine between each step.",
+              "Output the exact same sequence in reverse order: 33H -> 99H -> CCH -> 66H.",
+              "Complement every byte using CPL A before sending to Port 1.",
+              "Set Port 1 pins to input mode."
+            ],
+            answerIndex: 1,
+            explanation: "Reversing the phase excitation order (33H -> 99H -> CCH -> 66H) reverses the rotating magnetic field direction, turning the rotor counter-clockwise."
+          },
+          {
+            id: "u5q6",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "In an 8051 + LM35 + ADC0804 temperature monitoring system, why is Vref/2 of the ADC0804 typically adjusted to 1.28 V (making Vref = 2.56 V)?",
+            options: [
+              "So that each 10 mV step from the LM35 (1°C) corresponds directly to 1 LSB step of the 8-bit ADC output (2.56V / 256 = 10 mV), eliminating complex division in assembly.",
+              "Because the LM35 cannot operate above 2.56 V.",
+              "To double the sampling speed of the ADC0804.",
+              "To prevent the 8051 crystal from overheating."
+            ],
+            answerIndex: 0,
+            explanation: "With Vref = 2.56 V and 8-bit resolution (256 steps), step size = 2560 mV / 256 = 10 mV/LSB. Since LM35 outputs 10 mV/°C, the ADC binary output equals temperature in °C directly!"
+          },
+          {
+            id: "u5q7",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "How does a Sawtooth Waveform generation algorithm differ from a Square Wave generation algorithm on an 8051 + DAC0808 system?",
+            options: [
+              "Sawtooth toggles between 00H and FFH; Square wave increments by 1.",
+              "Sawtooth increments A from 00H to FFH (creating a linear ramp) and wraps directly back to 00H on overflow, whereas Square wave outputs 00H for half-period and FFH for half-period.",
+              "Sawtooth requires an external 555 timer, whereas Square wave does not.",
+              "Square wave uses MOVC while Sawtooth uses MOVX."
+            ],
+            answerIndex: 1,
+            explanation: "Continuously executing INC A and MOV P1, A ramps the DAC output linearly from 0V to Vmax and drops sharply back to 0V upon 8-bit overflow (FFH -> 00H), forming a sawtooth wave."
+          },
+          {
+            id: "u5q8",
+            part: "B",
+            bloom: "2U",
+            marks: 1,
+            prompt: "In an overhead + underground sump Water Level Controller, why is a Lower Sump dry-run sensor included in the 8051 input logic?",
+            options: [
+              "To measure the temperature of the water.",
+              "To prevent the pump from running dry and burning out if the underground sump tank is empty, even when the overhead tank is low.",
+              "To increase water pressure in the pipes.",
+              "To calibrate the 8051 crystal frequency."
+            ],
+            answerIndex: 1,
+            explanation: "Interlocking the pump relay with a sump-level sensor ensures the pump only runs when water is available in the source tank AND needed in the overhead tank."
+          },
+          {
+            id: "u5q9",
+            part: "C",
+            bloom: "3A",
+            marks: 1,
+            prompt: "During testing of an 8051 Stepper Motor controller using a ULN2003 driver, the motor vibrates back and forth in place without rotating smoothly. Which fault is the most probable cause?",
+            options: [
+              "The crystal oscillator frequency is 11.0592 MHz instead of 12 MHz.",
+              "Two of the four stator phase wires are swapped or the inter-step delay is too short for the rotor inertia to lock onto the next step.",
+              "The 8051 internal RAM is full.",
+              "The flyback diode inside ULN2003 is forward-biased."
+            ],
+            answerIndex: 1,
+            explanation: "Oscillation/vibration without net rotation occurs when phase coils are wired out of sequence (incorrect phase order) or stepping pulse rate exceeds the motor's pull-in torque rate."
+          },
+          {
+            id: "u5q10",
+            part: "C",
+            bloom: "3A",
+            marks: 1,
+            prompt: "In an 8051 + LM35 + ADC0804 system calibrated at 10 mV/LSB (Vref = 2.56 V), the ADC outputs 2DH (45 decimal). What is the measured ambient temperature, and what hex value triggers a high-temperature alarm set at 60°C?",
+            options: [
+              "45°C; alarm threshold = 3CH",
+              "25°C; alarm threshold = 60H",
+              "45°C; alarm threshold = 60H",
+              "50°C; alarm threshold = 32H"
+            ],
+            answerIndex: 0,
+            explanation: "2DH = 45 decimal -> 450 mV -> 45°C. At 60°C, LM35 outputs 600 mV -> ADC output = 60 decimal = 3CH."
+          }
+        ]
+      }
+    ];
+
+    /**
+     * 3. APPLICATION STATE & STORAGE MANAGEMENT
+     */
+    const STORAGE_PREFIX = "msbte_ej4k_314328_v2_";
+    let appState = {
+      student: null,          // { roll, enrolment, name, type }
+      currentDate: "",        // "DD/MM/YYYY"
+      attempts: {},           // { [unitId]: { score, maxMarks, timeSpentSec, timedOut, statusTag, submittedDate, answers: { [qId]: selectedIdx }, bloomBreakdown: { '1R': x, '2U': y, '3A': z } } }
+      activeQuiz: null        // { unitId, startTimeMs, remainingSec, intervalId, reviewMode }
+    };
+
+    /**
+     * 4. INITIALIZATION ON WINDOW LOAD
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      populateRollDropdown();
+      const defaultDate = "07/12/2026";
+      document.getElementById("assessmentDateInput").value = defaultDate;
+
+      // Check if an active session student was stored
+      const lastRoll = localStorage.getItem(STORAGE_PREFIX + "active_roll");
+      const lastDate = localStorage.getItem(STORAGE_PREFIX + "active_date") || defaultDate;
+      if (lastRoll) {
+        const foundStudent = EJ4K_ROLL_LIST.find(s => s.roll === lastRoll);
+        if (foundStudent) {
+          document.getElementById("rollInput").value = lastRoll;
+          document.getElementById("rollSelect").value = lastRoll;
+          document.getElementById("assessmentDateInput").value = lastDate;
+          authenticateStudent(foundStudent, lastDate, true);
+        }
+      }
+
+      document.getElementById("authForm").addEventListener("submit", handleAuthSubmit);
+    });
+
+    /**
+     * Populate the 35-student Roll List dropdown & sync with quick numeric Roll input
+     */
+    function populateRollDropdown() {
+      const select = document.getElementById("rollSelect");
+      EJ4K_ROLL_LIST.forEach(st => {
+        const opt = document.createElement("option");
+        opt.value = st.roll;
+        opt.textContent = `${st.roll}: ${st.enrolment} - ${st.name} (${st.type})`;
+        select.appendChild(opt);
+      });
+    }
+
+    function syncRollFromInput(rawVal) {
+      const cleaned = rawVal.replace(/\D/g, "");
+      if (!cleaned) {
+        document.getElementById("rollSelect").value = "";
+        return;
+      }
+      const padded = cleaned.padStart(2, "0");
+      const match = EJ4K_ROLL_LIST.find(s => s.roll === padded);
+      if (match) {
+        document.getElementById("rollSelect").value = padded;
+      } else {
+        document.getElementById("rollSelect").value = "";
+      }
+    }
+
+    function syncRollFromSelect(rollVal) {
+      document.getElementById("rollInput").value = rollVal || "";
+    }
+
+    /**
+     * Date Utility Functions (DD/MM/YYYY)
+     */
+    function getTodayFormatted() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function setQuickDate(val) {
+      document.getElementById("assessmentDateInput").value = val === "today" ? "07/12/2026" : val;
+    }
+
+    function parseDateDDMMYYYY(str) {
+      if (!str || typeof str !== "string") return null;
+      const match = str.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!match) return null;
+      const day = parseInt(match[1], 10);
+      const month = parseInt(match[2], 10);
+      const year = parseInt(match[3], 10);
+      if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+      const dateObj = new Date(year, month - 1, day);
+      if (dateObj.getFullYear() !== year || dateObj.getMonth() !== month - 1 || dateObj.getDate() !== day) {
+        return null;
+      }
+      dateObj.setHours(0, 0, 0, 0);
+      return dateObj;
+    }
+
+    /**
+     * Compare submission date vs scheduled date
+     * Returns { tag, badgeClass, shortCode }
+     */
+    function evaluateScheduleCompliance(currentDateStr, scheduledDateStr) {
+      const curr = parseDateDDMMYYYY(currentDateStr);
+      const sched = parseDateDDMMYYYY(scheduledDateStr);
+      if (!curr || !sched) {
+        return { tag: "On-Time", badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200", shortCode: "On-Time" };
+      }
+      if (curr.getTime() === sched.getTime()) {
+        return {
+          tag: "On-Time",
+          badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+          shortCode: "On-Time"
+        };
+      } else if (curr.getTime() > sched.getTime()) {
+        return {
+          tag: "Late Submission",
+          badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+          shortCode: "Late"
+        };
+      } else {
+        return {
+          tag: "Practice Mode (Upcoming)",
+          badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+          shortCode: "Practice Mode (Upcoming)"
+        };
+      }
+    }
+
+    /**
+     * Step 1: Handle Authentication Form Submit
+     */
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      let rollVal = document.getElementById("rollSelect").value;
+      if (!rollVal) {
+        const typed = document.getElementById("rollInput").value.trim().padStart(2, "0");
+        rollVal = typed;
+      }
+      const dateVal = document.getElementById("assessmentDateInput").value.trim();
+
+      const studentObj = EJ4K_ROLL_LIST.find(s => s.roll === rollVal);
+      if (!studentObj) {
+        showToast("Please enter or select a valid Roll Number (01 to 35) from the EJ-4K list.", "error");
+        return;
+      }
+      if (!parseDateDDMMYYYY(dateVal)) {
+        showToast("Invalid Date! Please enter a valid date in DD/MM/YYYY format.", "error");
+        return;
+      }
+
+      authenticateStudent(studentObj, dateVal, false);
+    }
+
+    function authenticateStudent(studentObj, dateStr, silent) {
+      appState.student = studentObj;
+      appState.currentDate = dateStr;
+
+      // Save active session pointers
+      localStorage.setItem(STORAGE_PREFIX + "active_roll", studentObj.roll);
+      localStorage.setItem(STORAGE_PREFIX + "active_date", dateStr);
+
+      // Load student's saved attempts from localStorage
+      const savedData = localStorage.getItem(STORAGE_PREFIX + "data_" + studentObj.roll);
+      appState.attempts = savedData ? JSON.parse(savedData) : {};
+
+      // Update UI Header Banner
+      document.getElementById("bannerName").textContent = studentObj.name;
+      document.getElementById("bannerRoll").textContent = studentObj.roll;
+      document.getElementById("bannerEnrol").textContent = studentObj.enrolment;
+      document.getElementById("bannerDate").textContent = dateStr;
+      document.getElementById("liveDateEdit").value = dateStr;
+
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("studentStatusBanner").classList.remove("hidden");
+      document.getElementById("dashboardWorkspace").classList.remove("hidden");
+
+      refreshAllDashboardViews();
+
+      if (!silent) {
+        showToast(`Verified: Roll ${studentObj.roll} (${studentObj.name})`, "success");
+      }
+    }
+
+    function switchStudent() {
+      if (appState.activeQuiz && !appState.activeQuiz.reviewMode) {
+        showToast("Please finish or exit the active timed quiz before switching students.", "warning");
+        return;
+      }
+      stopQuizTimer();
+      appState.activeQuiz = null;
+      appState.student = null;
+      localStorage.removeItem(STORAGE_PREFIX + "active_roll");
+
+      document.getElementById("liveTimerBar").classList.add("hidden");
+      document.getElementById("studentStatusBanner").classList.add("hidden");
+      document.getElementById("dashboardWorkspace").classList.add("hidden");
+      document.getElementById("authSection").classList.remove("hidden");
+    }
+
+    function updateActiveDateFromBar() {
+      const newDate = document.getElementById("liveDateEdit").value.trim();
+      if (!parseDateDDMMYYYY(newDate)) {
+        showToast("Please enter a valid date in DD/MM/YYYY format.", "error");
+        return;
+      }
+      appState.currentDate = newDate;
+      localStorage.setItem(STORAGE_PREFIX + "active_date", newDate);
+      document.getElementById("bannerDate").textContent = newDate;
+      refreshAllDashboardViews();
+      showToast(`Assessment date updated to ${newDate}`, "info");
+    }
+
+    function saveStudentAttempts() {
+      if (!appState.student) return;
+      localStorage.setItem(STORAGE_PREFIX + "data_" + appState.student.roll, JSON.stringify(appState.attempts));
+    }
+
+    /**
+     * Refresh Banner Score, Unit Cards, and Analytics Report
+     */
+    function refreshAllDashboardViews() {
+      const totalMarks = Object.values(appState.attempts).reduce((acc, item) => acc + (item.score || 0), 0);
+      document.getElementById("bannerScore").textContent = `${String(totalMarks).padStart(2, "0")} / 50 Marks`;
+
+      renderUnitCards();
+      renderAnalyticsDashboard();
+    }
+
+    /**
+     * Navigation Tabs
+     */
+    function switchTab(tabName) {
+      if (appState.activeQuiz && !appState.activeQuiz.reviewMode) {
+        showToast("Complete or exit the active quiz before switching tabs.", "warning");
+        return;
+      }
+      if (appState.activeQuiz && appState.activeQuiz.reviewMode) {
+        appState.activeQuiz = null;
+        document.getElementById("quizRunnerView").classList.add("hidden");
+      }
+
+      const schedBtn = document.getElementById("tabScheduleBtn");
+      const analBtn = document.getElementById("tabAnalyticsBtn");
+
+      if (tabName === "schedule") {
+        schedBtn.className = "px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition cursor-pointer flex items-center gap-2";
+        analBtn.className = "px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer flex items-center gap-2";
+        document.getElementById("scheduleTabView").classList.remove("hidden");
+        document.getElementById("analyticsTabView").classList.add("hidden");
+        renderUnitCards();
+      } else {
+        analBtn.className = "px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition cursor-pointer flex items-center gap-2";
+        schedBtn.className = "px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer flex items-center gap-2";
+        document.getElementById("scheduleTabView").classList.add("hidden");
+        document.getElementById("analyticsTabView").classList.remove("hidden");
+        renderAnalyticsDashboard();
+      }
+    }
+
+    /**
+     * Step 2: Render the 5 Scheduled Unit Cards
+     */
+    function renderUnitCards() {
+      const grid = document.getElementById("unitCardsGrid");
+      grid.innerHTML = "";
+
+      UNITS_DATA.forEach(unit => {
+        const attempt = appState.attempts[unit.id];
+        const compliance = evaluateScheduleCompliance(appState.currentDate, unit.scheduledDate);
+
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden";
+
+        const statusBadge = attempt
+          ? `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${attempt.statusBadgeClass}">${attempt.statusTag}</span>`
+          : `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${compliance.badgeClass}">${compliance.tag}</span>`;
+
+        const scoreSection = attempt
+          ? `
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-semibold uppercase text-slate-400">Scored Marks</div>
+                <div class="font-mono text-lg font-extrabold ${attempt.score >= 5 ? 'text-emerald-600' : 'text-rose-600'}">
+                  ${String(attempt.score).padStart(2, "0")} / 10 Marks
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] font-semibold uppercase text-slate-400">Time Taken</div>
+                <div class="font-mono text-xs font-bold text-slate-700">${formatDuration(attempt.timeSpentSec)}</div>
+                ${attempt.timedOut ? '<span class="text-[10px] font-mono font-bold text-rose-600">TIME EXCEEDED - AUTO-LOCKED</span>' : ''}
+              </div>
+            </div>
+          `
+          : `
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center justify-between text-xs">
+              <span class="text-slate-500 font-medium">10 MCQs &times; 1 Mark (1R/2U/3A)</span>
+              <span class="font-mono font-bold text-slate-700">Max: 10 Marks</span>
+            </div>
+          `;
+
+        const actionButtons = attempt
+          ? `
+            <div class="flex gap-2">
+              <button onclick="openQuizReview(${unit.id})" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer">
+                Review Answers
+              </button>
+              <button onclick="startUnitQuiz(${unit.id})" class="py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer" title="Retake Assignment">
+                Retake
+              </button>
+            </div>
+          `
+          : `
+            <button onclick="startUnitQuiz(${unit.id})" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>Start 10-Min Assignment</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+            </button>
+          `;
+
+        card.innerHTML = `
+          <div class="p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-white font-mono text-xs font-bold">
+                Asgn ${unit.id} &bull; ${unit.co}
+              </span>
+              ${statusBadge}
+            </div>
+
+            <div>
+              <div class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">${unit.unitLabel}</div>
+              <h3 class="text-base font-bold text-slate-900 mt-0.5 leading-snug">${unit.title}</h3>
+              <p class="text-xs text-slate-500 mt-2 line-clamp-2">${unit.tloTopics}</p>
+            </div>
+
+            <div class="flex items-center justify-between text-xs font-mono text-slate-600 pt-1 border-t border-slate-100">
+              <span>📅 ${unit.scheduledDate}</span>
+              <span>⏱️ 10:00 Min</span>
+            </div>
+
+            ${scoreSection}
+          </div>
+
+          <div class="px-5 pb-5">
+            ${actionButtons}
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    /**
+     * Step 3: Start a Timed Unit Quiz (600 Seconds = 10:00 Minutes)
+     */
+    function startUnitQuiz(unitId) {
+      const unit = UNITS_DATA.find(u => u.id === unitId);
+      if (!unit) return;
+
+      stopQuizTimer();
+      const compliance = evaluateScheduleCompliance(appState.currentDate, unit.scheduledDate);
+
+      appState.activeQuiz = {
+        unitId: unit.id,
+        startTimeMs: Date.now(),
+        remainingSec: 600, // Strict 10:00 minutes
+        intervalId: null,
+        reviewMode: false
+      };
+
+      // Configure Sticky Live Timer Bar
+      const timerBar = document.getElementById("liveTimerBar");
+      timerBar.classList.remove("hidden", "timer-urgent", "bg-rose-700");
+      timerBar.classList.add("bg-amber-600");
+      document.getElementById("timerCountdownDisplay").textContent = "10:00";
+      document.getElementById("timerUnitLabel").textContent = `${unit.unitLabel}: ${unit.title} (${unit.co})`;
+      document.getElementById("timerSchedDate").textContent = unit.scheduledDate;
+      document.getElementById("timerComplianceTag").textContent = compliance.tag;
+
+      // Configure Quiz Runner View
+      document.getElementById("scheduleTabView").classList.add("hidden");
+      document.getElementById("analyticsTabView").classList.add("hidden");
+      document.getElementById("quizRunnerView").classList.remove("hidden");
+
+      document.getElementById("quizRunnerUnitBadge").textContent = `${unit.unitLabel.toUpperCase()} • ${unit.co}`;
+      document.getElementById("quizRunnerScheduleBadge").textContent = `Scheduled: ${unit.scheduledDate}`;
+      const statusBadge = document.getElementById("quizRunnerStatusBadge");
+      statusBadge.textContent = compliance.tag;
+      statusBadge.className = `px-2.5 py-0.5 rounded-md text-xs font-semibold border ${compliance.badgeClass}`;
+
+      document.getElementById("quizRunnerTitle").textContent = `Assignment ${unit.id}: ${unit.title}`;
+      document.getElementById("quizRunnerTopics").textContent = `TLO Syllabus Scope: ${unit.tloTopics}`;
+      document.getElementById("quizAnsweredCounter").textContent = "0 / 10";
+
+      document.getElementById("quizResultSummaryBanner").classList.add("hidden");
+      document.getElementById("quizSubmitFooter").classList.remove("hidden");
+      document.getElementById("quizBackFooter").classList.add("hidden");
+
+      renderQuizQuestions(unit, null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      // Start 1-second interval timer
+      appState.activeQuiz.intervalId = setInterval(() => {
+        if (!appState.activeQuiz || appState.activeQuiz.reviewMode) return;
+        appState.activeQuiz.remainingSec -= 1;
+
+        const rem = Math.max(0, appState.activeQuiz.remainingSec);
+        const mins = String(Math.floor(rem / 60)).padStart(2, "0");
+        const secs = String(rem % 60).padStart(2, "0");
+        document.getElementById("timerCountdownDisplay").textContent = `${mins}:${secs}`;
+
+        // Urgent visual alert in final 60 seconds
+        if (rem <= 60 && rem > 0) {
+          timerBar.classList.remove("bg-amber-600");
+          timerBar.classList.add("timer-urgent");
+        }
+
+        // Strict 00:00 Auto-Lock & Auto-Submit
+        if (rem <= 0) {
+          submitQuiz(true);
+        }
+      }, 1000);
+    }
+
+    function stopQuizTimer() {
+      if (appState.activeQuiz && appState.activeQuiz.intervalId) {
+        clearInterval(appState.activeQuiz.intervalId);
+        appState.activeQuiz.intervalId = null;
+      }
+    }
+
+    function cancelActiveQuiz() {
+      stopQuizTimer();
+      appState.activeQuiz = null;
+      document.getElementById("liveTimerBar").classList.add("hidden");
+      document.getElementById("quizRunnerView").classList.add("hidden");
+      document.getElementById("scheduleTabView").classList.remove("hidden");
+      showToast("Exited quiz without saving.", "info");
+    }
+
+    function returnToSchedule() {
+      appState.activeQuiz = null;
+      document.getElementById("liveTimerBar").classList.add("hidden");
+      document.getElementById("quizRunnerView").classList.add("hidden");
+      document.getElementById("scheduleTabView").classList.remove("hidden");
+      renderUnitCards();
+    }
+
+    /**
+     * Render all 10 Questions (Parts A, B, C — 1 Mark each) for active attempt or review mode
+     */
+    function renderQuizQuestions(unit, savedAttempt) {
+      const form = document.getElementById("quizQuestionsForm");
+      form.innerHTML = "";
+
+      const partHeaders = {
+        A: "Part A — Concept & Fact Check (4 MCQs × 1 Mark = 4 Marks | Remember Level 1R)",
+        B: "Part B — Working & Architecture Analysis (4 MCQs × 1 Mark = 4 Marks | Understand Level 2U)",
+        C: "Part C — Calculation / Code / Troubleshooting Challenge (2 MCQs × 1 Mark = 2 Marks | Apply Level 3A)"
+      };
+
+      let currentPart = "";
+
+      unit.questions.forEach((q, idx) => {
+        if (q.part !== currentPart) {
+          currentPart = q.part;
+          const banner = document.createElement("div");
+          banner.className = "bg-indigo-950 text-indigo-100 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold tracking-wide flex items-center justify-between";
+          banner.innerHTML = `<span>${partHeaders[currentPart]}</span>`;
+          form.appendChild(banner);
+        }
+
+        const qCard = document.createElement("div");
+        qCard.className = "bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5";
+
+        const userSelected = savedAttempt ? savedAttempt.answers[q.id] : undefined;
+        const isReview = Boolean(savedAttempt);
+
+        let resultChip = "";
+        if (isReview) {
+          if (userSelected === q.answerIndex) {
+            resultChip = `<span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-mono text-xs font-bold">+${q.marks} / ${q.marks} Mark</span>`;
+          } else {
+            resultChip = `<span class="px-2.5 py-0.5 rounded-md bg-rose-100 text-rose-800 font-mono text-xs font-bold">0 / ${q.marks} Mark</span>`;
+          }
+        }
+
+        const codeBlockHtml = q.code
+          ? `<pre class="code-snippet my-2">${escapeHtml(q.code)}</pre>`
+          : "";
+
+        const optionsHtml = q.options.map((optText, optIdx) => {
+          const letter = String.fromCharCode(65 + optIdx);
+          let labelStyle = "border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-700";
+          let badgeStyle = "bg-slate-100 text-slate-700";
+          let statusIcon = "";
+
+          if (isReview) {
+            if (optIdx === q.answerIndex) {
+              labelStyle = "border-emerald-500 bg-emerald-50/80 text-emerald-950 font-medium";
+              badgeStyle = "bg-emerald-600 text-white";
+              statusIcon = `<span class="ml-auto text-xs font-bold text-emerald-700">✓ Correct Answer</span>`;
+            } else if (optIdx === userSelected && userSelected !== q.answerIndex) {
+              labelStyle = "border-rose-500 bg-rose-50/80 text-rose-950";
+              badgeStyle = "bg-rose-600 text-white";
+              statusIcon = `<span class="ml-auto text-xs font-bold text-rose-700">✗ Your Choice</span>`;
+            } else {
+              labelStyle = "border-slate-200 opacity-65 text-slate-600";
+            }
+          }
+
+          return `
+            <label class="flex items-center gap-3 p-3.5 rounded-xl border ${labelStyle} transition ${isReview ? 'cursor-default' : 'cursor-pointer'}">
+              <input type="radio" name="${q.id}" value="${optIdx}"
+                ${isReview ? 'disabled' : ''}
+                ${userSelected === optIdx ? 'checked' : ''}
+                onchange="updateAnsweredCount()"
+                class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-slate-300 shrink-0" />
+              <span class="w-6 h-6 rounded-md ${badgeStyle} font-mono text-xs font-bold flex items-center justify-center shrink-0">${letter}</span>
+              <span class="text-xs sm:text-sm leading-snug">${escapeHtml(optText)}</span>
+              ${statusIcon}
+            </label>
+          `;
+        }).join("");
+
+        const explanationHtml = isReview
+          ? `
+            <div class="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+              <strong class="text-indigo-900">Technical Explanation (${unit.co}/${q.bloom}):</strong> ${escapeHtml(q.explanation)}
+            </div>
+          `
+          : "";
+
+        qCard.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-slate-100 text-slate-800">Q${idx + 1}</span>
+              <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">${unit.co}/${q.bloom}</span>
+              <span class="font-mono text-xs text-slate-500">${q.marks} Mark</span>
+            </div>
+            ${resultChip}
+          </div>
+          <p class="text-sm sm:text-base font-semibold text-slate-900 leading-snug">${escapeHtml(q.prompt)}</p>
+          ${codeBlockHtml}
+          <div class="space-y-2 pt-1">${optionsHtml}</div>
+          ${explanationHtml}
+        `;
+
+        form.appendChild(qCard);
+      });
+    }
+
+    function updateAnsweredCount() {
+      if (!appState.activeQuiz || appState.activeQuiz.reviewMode) return;
+      const unit = UNITS_DATA.find(u => u.id === appState.activeQuiz.unitId);
+      let count = 0;
+      unit.questions.forEach(q => {
+        const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+        if (checked) count++;
+      });
+      document.getElementById("quizAnsweredCounter").textContent = `${count} / ${unit.questions.length}`;
+    }
+
+    /**
+     * Submit & Grade Active Unit Quiz
+     */
+    function submitQuiz(isAutoTimeout) {
+      if (!appState.activeQuiz || appState.activeQuiz.reviewMode) return;
+      const unit = UNITS_DATA.find(u => u.id === appState.activeQuiz.unitId);
+      if (!unit) return;
+
+      stopQuizTimer();
+
+      const elapsedSec = isAutoTimeout
+        ? 600
+        : Math.min(600, Math.max(1, 600 - appState.activeQuiz.remainingSec));
+
+      let totalScore = 0;
+      const answers = {};
+      const bloomBreakdown = { "1R": 0, "2U": 0, "3A": 0 };
+
+      unit.questions.forEach(q => {
+        const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+        const selectedIdx = checked ? parseInt(checked.value, 10) : -1;
+        answers[q.id] = selectedIdx;
+        if (selectedIdx === q.answerIndex) {
+          totalScore += q.marks;
+          bloomBreakdown[q.bloom] += q.marks;
+        }
+      });
+
+      const compliance = evaluateScheduleCompliance(appState.currentDate, unit.scheduledDate);
+
+      const attemptRecord = {
+        unitId: unit.id,
+        score: totalScore,
+        maxMarks: 10,
+        timeSpentSec: elapsedSec,
+        timedOut: isAutoTimeout,
+        statusTag: compliance.tag,
+        statusShort: compliance.shortCode,
+        statusBadgeClass: compliance.badgeClass,
+        submittedDate: appState.currentDate,
+        answers,
+        bloomBreakdown
+      };
+
+      appState.attempts[unit.id] = attemptRecord;
+      saveStudentAttempts();
+
+      // Switch active quiz into Review Mode
+      appState.activeQuiz.reviewMode = true;
+      document.getElementById("liveTimerBar").classList.add("hidden");
+
+      refreshAllDashboardViews();
+      displayQuizResultBanner(unit, attemptRecord);
+      renderQuizQuestions(unit, attemptRecord);
+
+      document.getElementById("quizSubmitFooter").classList.add("hidden");
+      document.getElementById("quizBackFooter").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (isAutoTimeout) {
+        showToast("TIME EXCEEDED - AUTO-LOCKED (10:00) — Quiz Submitted!", "error");
+      } else {
+        showToast(`Assignment ${unit.id} submitted! Score: ${totalScore} / 10 Marks`, "success");
+      }
+    }
+
+    function openQuizReview(unitId) {
+      const unit = UNITS_DATA.find(u => u.id === unitId);
+      const attempt = appState.attempts[unitId];
+      if (!unit || !attempt) return;
+
+      appState.activeQuiz = {
+        unitId: unit.id,
+        reviewMode: true
+      };
+
+      document.getElementById("scheduleTabView").classList.add("hidden");
+      document.getElementById("analyticsTabView").classList.add("hidden");
+      document.getElementById("quizRunnerView").classList.remove("hidden");
+
+      document.getElementById("quizRunnerUnitBadge").textContent = `${unit.unitLabel.toUpperCase()} • ${unit.co}`;
+      document.getElementById("quizRunnerScheduleBadge").textContent = `Scheduled: ${unit.scheduledDate}`;
+      const statusBadge = document.getElementById("quizRunnerStatusBadge");
+      statusBadge.textContent = attempt.statusTag;
+      statusBadge.className = `px-2.5 py-0.5 rounded-md text-xs font-semibold border ${attempt.statusBadgeClass}`;
+
+      document.getElementById("quizRunnerTitle").textContent = `Assignment ${unit.id} Review: ${unit.title}`;
+      document.getElementById("quizRunnerTopics").textContent = `Submitted on ${attempt.submittedDate} • Duration: ${formatDuration(attempt.timeSpentSec)}`;
+      document.getElementById("quizAnsweredCounter").textContent = `10 / 10`;
+
+      displayQuizResultBanner(unit, attempt);
+      renderQuizQuestions(unit, attempt);
+
+      document.getElementById("quizSubmitFooter").classList.add("hidden");
+      document.getElementById("quizBackFooter").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function displayQuizResultBanner(unit, attempt) {
+      const banner = document.getElementById("quizResultSummaryBanner");
+      banner.classList.remove("hidden");
+
+      const passed = attempt.score >= 5;
+      banner.className = `rounded-2xl p-6 border shadow-sm ${
+        passed ? "bg-emerald-50 border-emerald-200" : "bg-rose-50 border-rose-200"
+      }`;
+
+      const timeoutAlert = attempt.timedOut
+        ? `<span class="px-2.5 py-1 rounded-md bg-rose-600 text-white font-mono text-xs font-bold">TIME EXCEEDED - AUTO-LOCKED</span>`
+        : `<span class="px-2.5 py-1 rounded-md bg-slate-800 text-white font-mono text-xs font-bold">SUBMITTED WITHIN LIMIT</span>`;
+
+      banner.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              ${timeoutAlert}
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold border ${attempt.statusBadgeClass}">${attempt.statusTag}</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold ${passed ? 'text-emerald-950' : 'text-rose-950'} pt-1">
+              ${unit.unitLabel} (${unit.co}) Assessment Completed — ${attempt.score} / 10 Marks
+            </h3>
+            <p class="text-xs sm:text-sm ${passed ? 'text-emerald-800' : 'text-rose-800'}">
+              Time Used: <strong class="font-mono">${formatDuration(attempt.timeSpentSec)}</strong> / 10m 00s &bull;
+              Bloom Split: 1R (${attempt.bloomBreakdown["1R"]}/4), 2U (${attempt.bloomBreakdown["2U"]}/4), 3A (${attempt.bloomBreakdown["3A"]}/2)
+            </p>
+          </div>
+          <div class="text-left md:text-right shrink-0">
+            <div class="font-mono text-3xl font-black ${passed ? 'text-emerald-600' : 'text-rose-600'}">
+              ${String(attempt.score).padStart(2, "0")}<span class="text-lg text-slate-500">/10</span>
+            </div>
+            <div class="text-xs font-semibold ${passed ? 'text-emerald-700' : 'text-rose-700'}">
+              ${passed ? "CO Attainment Achieved" : "Needs Revision (< 5 Marks)"}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Step 4: Render Task Progress & CO Attainment Analytics Dashboard
+     */
+    function renderAnalyticsDashboard() {
+      const completedUnits = Object.values(appState.attempts);
+      const completedCount = completedUnits.length;
+      const completionPct = Math.round((completedCount / 5) * 100);
+      const totalScore = completedUnits.reduce((sum, a) => sum + a.score, 0);
+      const totalTimeSec = completedUnits.reduce((sum, a) => sum + a.timeSpentSec, 0);
+
+      // Top KPI Cards
+      document.getElementById("kpiCompletion").textContent = `${completionPct}%`;
+      document.getElementById("kpiUnitsCount").textContent = `${completedCount} of 5 Assignments Completed`;
+      document.getElementById("kpiTotalScore").textContent = `${String(totalScore).padStart(2, "0")} / 50`;
+      document.getElementById("kpiPercentageScore").textContent = `Attainment: ${((totalScore / 50) * 100).toFixed(1)}%`;
+      document.getElementById("kpiTotalTime").textContent = formatDuration(totalTimeSec);
+
+      // Schedule compliance summary
+      const onTimeCount = completedUnits.filter(a => a.statusShort === "On-Time").length;
+      const lateCount = completedUnits.filter(a => a.statusShort === "Late").length;
+      const practiceCount = completedUnits.filter(a => a.statusShort.startsWith("Practice")).length;
+      const schedEl = document.getElementById("kpiScheduleSummary");
+      if (completedCount === 0) {
+        schedEl.textContent = "Awaiting Attempts";
+        schedEl.className = "text-lg sm:text-xl font-bold text-slate-500 mt-1.5";
+      } else {
+        schedEl.textContent = `${onTimeCount} On-Time | ${lateCount} Late | ${practiceCount} Practice`;
+        schedEl.className = `text-sm sm:text-base font-bold mt-2 ${lateCount > 0 ? 'text-rose-600' : 'text-emerald-600'}`;
+      }
+
+      // 1. Visual Progress Bars for all 5 Units
+      const listContainer = document.getElementById("progressTrackerList");
+      listContainer.innerHTML = "";
+
+      let sum1R = 0, sum2U = 0, sum3A = 0;
+      const diagnosticAlerts = [];
+
+      UNITS_DATA.forEach(unit => {
+        const attempt = appState.attempts[unit.id];
+        const compliance = evaluateScheduleCompliance(appState.currentDate, unit.scheduledDate);
+
+        if (attempt) {
+          sum1R += attempt.bloomBreakdown["1R"] || 0;
+          sum2U += attempt.bloomBreakdown["2U"] || 0;
+          sum3A += attempt.bloomBreakdown["3A"] || 0;
+
+          // Check Weakest CO (< 5/10)
+          if (attempt.score < 5) {
+            diagnosticAlerts.push({
+              type: "revision",
+              title: `${unit.unitLabel} (${unit.co}) — Needs Revision (${attempt.score}/10 Marks)`,
+              desc: `Review TLO syllabus topics: ${unit.tloTopics}`
+            });
+          }
+          // Check Pacing Alerts (< 3 min with low score OR timed out)
+          if (attempt.timedOut) {
+            diagnosticAlerts.push({
+              type: "timeout",
+              title: `${unit.unitLabel} (${unit.co}) — TIME EXCEEDED - AUTO-LOCKED (10m 00s)`,
+              desc: "Practice time management on Part B/C analytical questions to finish within 10 minutes."
+            });
+          } else if (attempt.timeSpentSec < 180 && attempt.score < 7) {
+            diagnosticAlerts.push({
+              type: "rushed",
+              title: `${unit.unitLabel} (${unit.co}) — Rushed Attempt (${formatDuration(attempt.timeSpentSec)})`,
+              desc: `Completed in under 3 minutes with ${attempt.score}/10 marks. Read 8051 register/code questions carefully.`
+            });
+          }
+        }
+
+        const scoreVal = attempt ? attempt.score : 0;
+        const pctWidth = (scoreVal / 10) * 100;
+        const timeText = attempt ? formatDuration(attempt.timeSpentSec) : "--:--";
+        const statusText = attempt ? attempt.statusTag : (compliance.tag.startsWith("Practice") ? "Practice Mode (Upcoming)" : "Pending");
+        const statusPillClass = attempt
+          ? attempt.statusBadgeClass
+          : "bg-slate-100 text-slate-600 border-slate-200";
+        const barColor = !attempt
+          ? "bg-slate-300"
+          : scoreVal >= 7
+          ? "bg-emerald-500"
+          : scoreVal >= 5
+          ? "bg-indigo-500"
+          : "bg-rose-500";
+
+        const row = document.createElement("div");
+        row.className = "p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2";
+        row.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="font-bold text-slate-800">
+              Asgn ${unit.id} (<span class="font-mono text-indigo-600">${unit.co}</span> | <span class="font-mono">${unit.scheduledDate}</span> | 10m):
+              <span class="font-medium text-slate-600">${unit.title}</span>
+            </div>
+            <div class="flex items-center gap-2.5 font-mono text-xs">
+              <span class="font-bold text-slate-900">${String(scoreVal).padStart(2, "0")} / 10 Marks</span>
+              <span class="text-slate-400">|</span>
+              <span class="text-slate-600">Time: <strong>${timeText}</strong></span>
+              <span class="px-2 py-0.5 rounded font-sans font-semibold border ${statusPillClass}">${statusText}</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pctWidth}%"></div>
+          </div>
+        `;
+        listContainer.appendChild(row);
+      });
+
+      // 2. Update Bloom's Taxonomy Bars
+      document.getElementById("bloom1RText").textContent = `${String(sum1R).padStart(2, "0")} / 20 Marks`;
+      document.getElementById("bloom1RBar").style.width = `${(sum1R / 20) * 100}%`;
+
+      document.getElementById("bloom2UText").textContent = `${String(sum2U).padStart(2, "0")} / 20 Marks`;
+      document.getElementById("bloom2UBar").style.width = `${(sum2U / 20) * 100}%`;
+
+      document.getElementById("bloom3AText").textContent = `${String(sum3A).padStart(2, "0")} / 10 Marks`;
+      document.getElementById("bloom3ABar").style.width = `${(sum3A / 10) * 100}%`;
+
+      // 3. Render Weakest CO & Pacing Diagnostic Alerts
+      const diagBox = document.getElementById("diagnosticAlertsContainer");
+      diagBox.innerHTML = "";
+      if (completedCount === 0) {
+        diagBox.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-600">
+            No unit assignments attempted yet. Complete any unit quiz to generate automated CO attainment and pacing diagnostics.
+          </div>
+        `;
+      } else if (diagnosticAlerts.length === 0) {
+        diagBox.innerHTML = `
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900 space-y-1">
+            <div class="font-bold text-emerald-950">✓ Strong CO Attainment &amp; Balanced Pacing</div>
+            <p>All attempted assignments scored &ge; 5/10 marks within the 10-minute schedule without rushing.</p>
+          </div>
+        `;
+      } else {
+        diagnosticAlerts.forEach(al => {
+          const isWarn = al.type === "revision";
+          const alertCard = document.createElement("div");
+          alertCard.className = `p-3.5 rounded-xl border text-xs space-y-1 ${
+            isWarn ? "bg-rose-50 border-rose-200 text-rose-900" : "bg-amber-50 border-amber-200 text-amber-900"
+          }`;
+          alertCard.innerHTML = `
+            <div class="font-bold">${isWarn ? "⚠️" : "⏱️"} ${escapeHtml(al.title)}</div>
+            <div class="leading-relaxed opacity-90">${escapeHtml(al.desc)}</div>
+          `;
+          diagBox.appendChild(alertCard);
+        });
+      }
+
+      // 4. Update Subject Teacher CSV Export Table & Raw CSV Row
+      updateCsvExportSection(totalScore, totalTimeSec);
+    }
+
+    function updateCsvExportSection(totalScore, totalTimeSec) {
+      if (!appState.student) return;
+      const st = appState.student;
+      const u1 = appState.attempts[1] ? appState.attempts[1].score : "Pending";
+      const u2 = appState.attempts[2] ? appState.attempts[2].score : "Pending";
+      const u3 = appState.attempts[3] ? appState.attempts[3].score : "Pending";
+      const u4 = appState.attempts[4] ? appState.attempts[4].score : "Pending";
+      const u5 = appState.attempts[5] ? appState.attempts[5].score : "Pending";
+
+      const completedList = Object.values(appState.attempts);
+      let overallSched = "Pending";
+      if (completedList.length > 0) {
+        const statuses = [...new Set(completedList.map(a => a.statusShort))];
+        overallSched = statuses.join(" / ");
+      }
+
+      const totalTimeStr = formatDuration(totalTimeSec);
+
+      const tbody = document.getElementById("csvPreviewTableBody");
+      tbody.innerHTML = `
+        <tr class="border-t border-slate-800">
+          <td class="py-2.5 px-3 font-bold text-amber-300">${st.roll}</td>
+          <td class="py-2.5 px-3">${st.enrolment}</td>
+          <td class="py-2.5 px-3 font-semibold text-white">${st.name}</td>
+          <td class="py-2.5 px-3">${u1}</td>
+          <td class="py-2.5 px-3">${u2}</td>
+          <td class="py-2.5 px-3">${u3}</td>
+          <td class="py-2.5 px-3">${u4}</td>
+          <td class="py-2.5 px-3">${u5}</td>
+          <td class="py-2.5 px-3 font-bold text-emerald-400">${totalScore} / 50</td>
+          <td class="py-2.5 px-3">${totalTimeStr}</td>
+          <td class="py-2.5 px-3">${overallSched}</td>
+        </tr>
+      `;
+
+      const csvRow = `${st.roll},${st.enrolment},"${st.name}",${u1},${u2},${u3},${u4},${u5},${totalScore},"${totalTimeStr}","${overallSched}"`;
+      document.getElementById("rawCsvStringBox").textContent = csvRow;
+    }
+
+    function copyCsvRow() {
+      const text = document.getElementById("rawCsvStringBox").textContent;
+      const tempArea = document.createElement("textarea");
+      tempArea.value = text;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        showToast("CSV Row copied to clipboard for Mrs. Kanchan K. Ingale!", "success");
+      } catch (err) {
+        showToast("Unable to copy automatically. Please select the green CSV text manually.", "error");
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function downloadCsvFile() {
+      if (!appState.student) return;
+      const header = "Roll No.,Enrolment No.,Student Name,Asgn 1 (CO1),Asgn 2 (CO2),Asgn 3 (CO3),Asgn 4 (CO4),Asgn 5 (CO5),Total Marks (50),Total Time,Schedule Status\n";
+      const row = document.getElementById("rawCsvStringBox").textContent + "\n";
+      const blob = new Blob([header + row], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `EJ4K_314328_Roll_${appState.student.roll}_${appState.student.name.replace(/\s+/g, "_")}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("CSV report downloaded!", "success");
+    }
+
+    /**
+     * Reset Student Progress Modal
+     */
+    function confirmResetStudentData() {
+      if (!appState.student) return;
+      document.getElementById("resetModalStudentName").textContent = `Roll ${appState.student.roll} (${appState.student.name})`;
+      document.getElementById("resetConfirmModal").classList.remove("hidden");
+    }
+
+    function closeResetModal() {
+      document.getElementById("resetConfirmModal").classList.add("hidden");
+    }
+
+    function executeResetStudentData() {
+      if (!appState.student) return;
+      appState.attempts = {};
+      localStorage.removeItem(STORAGE_PREFIX + "data_" + appState.student.roll);
+      closeResetModal();
+      refreshAllDashboardViews();
+      showToast("Student progress has been reset.", "info");
+    }
+
+    /**
+     * Helpers: Formatting & Custom Toast Notification
+     */
+    function formatDuration(totalSeconds) {
+      const m = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const s = String(totalSeconds % 60).padStart(2, "0");
+      return `${m}m ${s}s`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+
+      const styles = {
+        success: "bg-emerald-900 text-white border-emerald-700",
+        error: "bg-rose-900 text-white border-rose-700",
+        warning: "bg-amber-900 text-white border-amber-700",
+        info: "bg-navy-900 text-white border-slate-700"
+      };
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+  </script>
+</body>
+</html>
